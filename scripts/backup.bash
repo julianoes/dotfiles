@@ -1,11 +1,29 @@
 #!/usr/bin/env bash
+# restic backup of selected $HOME folders to kea (user "restic", SFTP jailed to the repo).
+# Usage: backup.bash [backup|prune|snapshots|<any restic command>]
+#   backup (default): new snapshot
+#   prune: apply retention, prune, check a subset of the data
+# Runs from the systemd user timers restic-backup.timer (daily) and restic-prune.timer (weekly).
+set -euo pipefail
 
-set -e
+script_dir=$(dirname "$(readlink -f "$0")")
+export RESTIC_REPOSITORY="sftp:restic@kea.local:/cosinus"
+export RESTIC_PASSWORD_FILE="$HOME/.config/restic/password"
+sftp=(-o "sftp.command=ssh -i $HOME/.ssh/restic_kea -o IdentitiesOnly=yes -o BatchMode=yes restic@kea.local -s sftp")
 
-script_dir=$(dirname $0)
-
-echo "The script is located in: $script_dir"
-
-restic -r sftp:root@kea.local:/srv/dev-disk-by-uuid-9d46a446-dacd-42d8-8752-1f64bc9e6361/backups-julian/restic \
-	--verbose backup ~/ \
-	--exclude-file $script_dir/restic-exclude.txt
+cmd=${1:-backup}; shift || true
+case "$cmd" in
+  backup)
+    restic "${sftp[@]}" backup "$HOME" "$@" \
+      --exclude-file "$script_dir/restic-exclude.txt" \
+      --exclude-caches \
+      --one-file-system
+    ;;
+  prune)
+    restic "${sftp[@]}" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+    restic "${sftp[@]}" check --read-data-subset=5%
+    ;;
+  *)
+    restic "${sftp[@]}" "$cmd" "$@"
+    ;;
+esac

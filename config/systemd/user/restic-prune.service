@@ -1,0 +1,9 @@
+[Unit]
+Description=restic forget/prune/check on kea
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/dotfiles/scripts/backup.bash prune
+Nice=10
+IOSchedulingClass=idle

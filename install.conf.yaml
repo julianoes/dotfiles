@@ -10,6 +10,10 @@
    ~/.config/rofi: config/rofi
    ~/.config/nvim: config/nvim
    ~/.gnupg/gpg-agent.conf: gnupg/gpg-agent.conf
+   ~/.config/systemd/user/restic-backup.service: config/systemd/user/restic-backup.service
+   ~/.config/systemd/user/restic-backup.timer: config/systemd/user/restic-backup.timer
+   ~/.config/systemd/user/restic-prune.service: config/systemd/user/restic-prune.service
+   ~/.config/systemd/user/restic-prune.timer: config/systemd/user/restic-prune.timer
 
 - shell: 
   - mkdir -p ~/.local/share/nvim/site/autoload/

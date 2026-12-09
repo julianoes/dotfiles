@@ -1,0 +1,9 @@
+[Unit]
+Description=restic backup of $HOME to kea
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/dotfiles/scripts/backup.bash backup
+Nice=10
+IOSchedulingClass=idle

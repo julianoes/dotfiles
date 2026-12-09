@@ -1,10 +1,28 @@
+# Only these folders of $HOME are backed up
 $HOME/*
 !$HOME/GoogleDrive
 !$HOME/Music
 !$HOME/src
 !$HOME/dotfiles
-*build*
+
+# Build output, dependencies and caches (dirs with CACHEDIR.TAG, e.g. Rust target/, are skipped via --exclude-caches)
+build
+build-*
+cmake-build-*
+CMakeFiles
+node_modules
+.venv
+venv
+__pycache__
+.tox
+.gradle
+.ccache
+.cache
 */.repo/*
-*.cache
-*.ccache
+
+# Vendor prebuilt toolchains/images (downloadable again)
+prebuilts
+Prebuild_binaries
+*.o
+*.pyc
 *Planting*
